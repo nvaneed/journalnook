@@ -19,9 +19,34 @@ DATABASE_URL=postgresql://user:password@host/database?sslmode=require
 
 Changes to JSX, styles, and the journal scripts rebuild while the server is running.
 
-## Deploy
+## Deploy to Cloudflare Pages
 
-Run `npm run build` and upload the contents of `build/` to Cloudflare Pages. For a new Pages project, set the production secrets `DATABASE_URL`, `LOGIN_ID`, and `LOGIN_PASSWORD` in the Pages project settings, then redeploy. If `LOGIN_ID` and `LOGIN_PASSWORD` are not set, the login is `admin` / `password`.
+1. **Build**:
+   ```sh
+   npm run build
+   ```
+
+2. **Deploy** (use Wrangler):
+   ```sh
+   npx wrangler pages deploy build --project-name=journalnook
+   ```
+
+3. **Set required secrets** in the Cloudflare Pages dashboard (Settings → Environment variables) or via Wrangler:
+   ```sh
+   npx wrangler pages secret put DATABASE_URL --project-name=journalnook
+   npx wrangler pages secret put LOGIN_ID --project-name=journalnook
+   npx wrangler pages secret put LOGIN_PASSWORD --project-name=journalnook
+   ```
+   - `DATABASE_URL`: your Neon Postgres connection string (e.g., `postgresql://user:pass@host/db?sslmode=require`)
+   - `LOGIN_ID`: login username (default: `admin`)
+   - `LOGIN_PASSWORD`: login password (default: `password`)
+
+4. **Redeploy** after setting secrets:
+   ```sh
+   npx wrangler pages deploy build --project-name=journalnook
+   ```
+
+**Common 404 fix**: If `/api/journal` returns 404, the `DATABASE_URL` secret is missing or the worker wasn't redeployed after setting it. Set the secret and redeploy.
 
 ## Source
 
